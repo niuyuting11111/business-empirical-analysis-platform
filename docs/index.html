@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>患者智能分诊与周报自动生成 · AI 产品经理作品集</title>
+<style>
+:root{
+  --navy:#12263f; --navy2:#1b3a5c; --teal:#0d9488; --teal-l:#14b8a6;
+  --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --bg:#f6f8fb; --card:#fff;
+  --red:#dc2626; --red-l:#fef2f2; --amber:#d97706; --amber-l:#fffbeb;
+  --green:#059669; --green-l:#ecfdf5; --blue:#2563eb; --blue-l:#eff6ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(18,38,63,.96);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+nav .logo{color:#fff;font-size:15px;font-weight:600;letter-spacing:.3px}
+nav .logo span{color:var(--teal-l)}
+nav .links{display:flex;gap:26px}
+nav .links a{color:#b6c6d8;font-size:13px;transition:color .2s}
+nav .links a:hover{color:#fff}
+
+/* hero */
+.hero{background:linear-gradient(140deg,#12263f 0%,#1b3a5c 55%,#134e4a 100%);color:#fff;padding:78px 0 70px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.22),transparent 70%)}
+.hero .tag{display:inline-block;font-size:12px;letter-spacing:1.5px;color:var(--teal-l);border:1px solid rgba(20,184,166,.45);padding:5px 14px;border-radius:20px;margin-bottom:22px}
+.hero h1{font-size:40px;line-height:1.35;font-weight:700;letter-spacing:-.5px;max-width:820px}
+.hero .sub{font-size:17px;color:#c3d3e2;margin-top:18px;max-width:760px;line-height:1.8}
+.hero .stack{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.hero .stack span{font-size:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:5px 12px;border-radius:6px;color:#dbe7f2}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px;position:relative;z-index:2}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:20px 18px}
+.stat b{display:block;font-size:30px;color:#fff;font-weight:700;line-height:1.2}
+.stat b.hl{color:var(--teal-l)}
+.stat span{font-size:12.5px;color:#a9bfd2;display:block;margin-top:6px}
+
+/* sections */
+section{padding:70px 0}
+section.alt{background:#fff}
+.eyebrow{font-size:12px;letter-spacing:2px;color:var(--teal);font-weight:600;text-transform:uppercase;margin-bottom:10px}
+h2{font-size:29px;font-weight:700;color:var(--navy);letter-spacing:-.3px;margin-bottom:12px}
+.lead{font-size:15.5px;color:var(--muted);max-width:820px;margin-bottom:36px}
+
+/* problem cards */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 2px 10px rgba(15,40,70,.04)}
+.pcard h3{font-size:17px;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.pcard h3 i{width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block}
+.pcard p{font-size:14px;color:#475569}
+.pcard .quote{margin-top:14px;background:var(--bg);border-left:3px solid var(--teal);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;color:#334155}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;border-top:4px solid var(--teal);box-shadow:0 2px 10px rgba(15,40,70,.04)}
+.fcard.w2{border-top-color:var(--blue)} .fcard.w3{border-top-color:var(--amber)}
+.fcard .id{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--teal);margin-bottom:6px}
+.fcard.w2 .id{color:var(--blue)} .fcard.w3 .id{color:var(--amber)}
+.fcard h3{font-size:17px;color:var(--navy);margin-bottom:4px}
+.fcard .when{font-size:12px;color:var(--muted);margin-bottom:14px}
+.fcard ul{list-style:none;font-size:13.5px;color:#475569}
+.fcard li{padding:5px 0 5px 18px;position:relative}
+.fcard li:before{content:"";position:absolute;left:2px;top:13px;width:5px;height:5px;border-radius:50%;background:#cbd5e1}
+.hub{margin-top:18px;text-align:center;background:var(--navy);color:#fff;border-radius:12px;padding:18px;font-size:14px}
+.hub b{color:var(--teal-l)}
+.hub small{display:block;color:#a9bfd2;font-size:12px;margin-top:4px}
+
+/* principles */
+.principles{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;position:relative;overflow:hidden}
+.pr .num{position:absolute;right:18px;top:8px;font-size:52px;font-weight:800;color:#f1f5f9;line-height:1}
+.pr h3{font-size:18px;color:var(--navy);margin-bottom:12px;position:relative}
+.pr p{font-size:14px;color:#475569;position:relative}
+.pr .kbd{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#0f172a;margin:2px 0}
+.pr .note{margin-top:14px;font-size:13px;color:var(--teal);font-weight:600;position:relative}
+
+/* eval */
+.eval-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px}
+.metric-box{background:var(--navy);border-radius:14px;padding:28px;color:#fff}
+.metric-box .big{font-size:52px;font-weight:800;color:var(--teal-l);line-height:1}
+.metric-box .biglabel{font-size:13px;color:#a9bfd2;margin-top:6px}
+.metric-box .divider{height:1px;background:rgba(255,255,255,.12);margin:22px 0}
+.metric-row{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0;color:#dbe7f2}
+.metric-row b{color:#fff}
+.bar-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+.bar-wrap h3{font-size:15px;color:var(--navy);margin-bottom:18px}
+.bar{margin-bottom:16px}
+.bar .lab{display:flex;justify-content:space-between;font-size:12.5px;color:#475569;margin-bottom:6px}
+.bar .lab b{color:var(--navy)}
+.bar .track{height:9px;background:#eef2f7;border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+.f-green{background:var(--green)} .f-red{background:var(--red)} .f-amber{background:var(--amber)}
+.two-layer{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.layer{border-radius:12px;padding:20px;border:1px solid var(--line)}
+.layer.a{background:var(--amber-l);border-color:#fde68a}
+.layer.b{background:var(--blue-l);border-color:#bfdbfe}
+.layer h4{font-size:14px;margin-bottom:8px}
+.layer.a h4{color:#92400e}.layer.b h4{color:#1e40af}
+.layer p{font-size:13px;color:#475569}
+
+/* issues */
+.issues{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.issue{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column}
+.issue .no{font-size:11px;font-weight:700;color:#fff;background:var(--navy);border-radius:5px;padding:3px 9px;align-self:flex-start;margin-bottom:12px}
+.issue h3{font-size:15px;color:var(--navy);margin-bottom:12px;line-height:1.5}
+.issue .step{font-size:12.5px;color:#475569;margin-bottom:8px}
+.issue .step b{color:var(--teal);font-weight:600}
+.issue .lesson{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.issue .lesson b{color:var(--navy)}
+
+/* boundary + talk */
+.boundary{background:var(--navy);border-radius:16px;padding:34px;color:#fff}
+.boundary h3{font-size:19px;margin-bottom:18px;color:#fff}
+.boundary .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.boundary ul{list-style:none}
+.boundary li{font-size:13.5px;color:#cbd9e6;padding:7px 0 7px 22px;position:relative}
+.boundary li:before{content:"×";position:absolute;left:0;color:#f87171;font-weight:700}
+.boundary li.ok:before{content:"✓";color:var(--teal-l)}
+.talk{margin-top:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:22px}
+.talk .t{font-size:12px;color:var(--teal-l);letter-spacing:1px;margin-bottom:10px}
+.talk p{font-size:14px;color:#e2eaf2;line-height:1.9;font-style:italic}
+
+footer{background:var(--navy);color:#8fa6bd;text-align:center;padding:30px 0;font-size:12px;border-top:1px solid rgba(255,255,255,.08)}
+footer b{color:#cbd9e6}
+
+@media(max-width:860px){
+  .hero h1{font-size:30px}.stats{grid-template-columns:repeat(2,1fr)}
+  .flow,.issues,.pgrid,.principles,.eval-grid,.two-layer,.boundary .grid{grid-template-columns:1fr}
+  nav .links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logo">患者智能分诊 <span>· AI PM 作品集</span></div>
+  <div class="links">
+    <a href="#problem">场景</a><a href="#arch">架构</a><a href="#design">设计</a><a href="#eval">评测</a><a href="#debug">排障</a><a href="#value">价值</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="tag">AI PRODUCT CASE · 高风险场景的克制设计</span>
+  <h1>患者智能分诊与周报自动生成</h1>
+  <p class="sub">把患者一句口语化描述，整理成结构化接诊记录；保守识别可能是急症的信号并转人工；把运营数据沉淀到数据库，自动生成周报。<strong>核心不是让 AI 做诊断，而是让 AI 全程参与、但没有任何一步由 AI 单独拍板。</strong></p>
+  <div class="stack"><span>Dify 1.19 Workflow</span><span>DeepSeek</span><span>FastAPI</span><span>MySQL 8.4</span><span>Docker Compose</span></div>
+  <div class="stats">
+    <div class="stat"><b class="hl">3</b><span>个分工协作的工作流</span></div>
+    <div class="stat"><b class="hl">100%</b><span>急症召回（31/31 一个没漏）</span></div>
+    <div class="stat"><b>8/8</b><span>周报数字与 SQL 核对一致</span></div>
+    <div class="stat"><b>3</b><span>个真实排障闭环</span></div>
+  </div>
+</div></header>
+
+<section id="problem"><div class="wrap">
+  <div class="eyebrow">01 · 问题与定位</div>
+  <h2>医疗接诊里，AI 该站在哪个位置</h2>
+  <p class="lead">这是一个<strong>辅助系统原型</strong>，不是诊断产品。它解决的是"信息整理慢、急症信号容易漏"的运营问题，而不是"让 AI 替医生判断"。</p>
+  <div class="pgrid">
+    <div class="pcard"><h3><i></i>要解决的问题</h3>
+      <p>患者描述口语化、信息不全；人工整理成标准接诊记录耗时，且紧急信号可能被淹没在日常接待里。</p>
+      <div class="quote">目标：一句话描述 → 结构化记录 + 保守的急症信号识别 + 明确的转人工路由。</div>
+    </div>
+    <div class="pcard"><h3><i></i>刻意不做的事</h3>
+      <p>不诊断、不处方、不排除急症、不自动决定就医。系统只做信息整理和路由建议，最终医疗决定权始终在有资质的医护手里。</p>
+      <div class="quote">最小必要采集：表单刻意不收姓名、身份证、详细住址，降低隐私风险。</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="arch" class="alt"><div class="wrap">
+  <div class="eyebrow">02 · 系统架构</div>
+  <h2>三个工作流，按时序分工</h2>
+  <p class="lead">不是"一个大而全的 bot"，而是把接诊系统拆成三个各司其职、可独立测试和迭代的模块，通过数据库串联。</p>
+  <div class="flow">
+    <div class="fcard"><div class="id">WF 01</div><h3>患者智能分诊 · 安全路由</h3><div class="when">实时 · 来一条处理一条</div>
+      <ul><li>清洗脱敏 + 生成文本 hash</li><li>LLM 非诊断性信息整理</li><li>规则兜底 + 分级路由</li><li>紧急升级 / 保存接诊</li></ul>
+    </div>
+    <div class="fcard w2"><div class="id">WF 02</div><h3>患者服务周报生成</h3><div class="when">定时 · 周期性汇总</div>
+      <ul><li>后端 SQL 聚合运营指标</li><li>LLM 只组织文字不改数字</li><li>显式声明指标解释边界</li><li>标注需管理者确认事项</li></ul>
+    </div>
+    <div class="fcard w3"><div class="id">WF 03</div><h3>医护人工审核回写</h3><div class="when">人工触发 · 闭环</div>
+      <ul><li>接收医护审核决定</li><li>回写状态与结论</li><li>留审计记录可追溯</li><li>形成完整闭环</li></ul>
+    </div>
+  </div>
+  <div class="hub">三者共享同一个 <b>MySQL 数据枢纽</b> —— 改周报口径不用动分诊逻辑，各自独立演进
+    <small>后端提供 5 个 API：保存接诊 / 紧急升级 / 审核回写 / 周报聚合 / 健康检查</small>
+  </div>
+</div></section>
+
+<section id="design"><div class="wrap">
+  <div class="eyebrow">03 · 核心设计</div>
+  <h2>四个让系统"可信"的关键决策</h2>
+  <p class="lead">这些是项目真正的价值所在——不是"接了 LLM"，而是在高风险场景里，怎么让 LLM 的输出可被信任。</p>
+  <div class="principles">
+    <div class="pr"><div class="num">01</div><h3>不对称设计</h3>
+      <p><strong>触发升级可由模型辅助，排除危险必须由人工负责。</strong>模型标红能触发升级；但模型说"没事"永远不算数，代码规则 + 人工仍可能转人工。因为"模型没识别到"不等于"患者没有危险"。</p>
+      <div class="note">面试点：高风险场景的安全决策必须不对称。</div>
+    </div>
+    <div class="pr"><div class="num">02</div><h3>规则兜底</h3>
+      <p>LLM 给初判，代码用确定性规则覆盖它做最终裁决。<span class="kbd">urgent</span> <span class="kbd">unknown</span> <span class="kbd">minor</span> <span class="kbd">low_conf</span> 任一命中就升级或转人工。规则可审计、可签字、可追责。</p>
+      <div class="note">面试点：LLM 是默认选项，规则是一票否决。</div>
+    </div>
+    <div class="pr"><div class="num">03</div><h3>全链路人工</h3>
+      <p>系统里不存在"自动闭环结束"的状态。紧急→医护接手；需复核→<span class="kbd">pending_clinician_review</span>；连常规→<span class="kbd">pending_staff_review</span>。AI 全程参与，但没有一步由 AI 单独拍板。</p>
+      <div class="note">面试点：人的参与贯穿整条链路，不只是某一节点。</div>
+    </div>
+    <div class="pr"><div class="num">04</div><h3>指标解释边界</h3>
+      <p>接诊量是运营指标（重复接触会多次计数）≠ 患者人数 ≠ 发病率；升级事件数 ≠ 急症发生率。周报数字全部来自 SQL，LLM 只组织语言。</p>
+      <div class="note">面试点：对数据保持克制，看不懂的宁可注明口径不下结论。</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="eval" class="alt"><div class="wrap">
+  <div class="eyebrow">04 · 评测与验证</div>
+  <h2>两层评测，不是拍脑袋</h2>
+  <p class="lead">10 组边界用例做定性覆盖，80 条带标签的合成数据做定量评测。关键是把"规则基线"和"端到端"分开讲——两个数字放一起才有意义。</p>
+  <div class="eval-grid">
+    <div class="metric-box">
+      <div class="big">100%</div><div class="biglabel">紧急类召回 · 31/31，一个急症都没漏</div>
+      <div class="divider"></div>
+      <div class="metric-row"><span>规则基线整体准确率</span><b>65.0% · 52/80</b></div>
+      <div class="metric-row"><span>常规类召回</span><b>36.7% · 11/30</b></div>
+      <div class="metric-row"><span>人工复核类召回</span><b>52.6% · 10/19</b></div>
+      <div class="metric-row"><span>评测方式</span><b>0 token · 不调用 LLM</b></div>
+    </div>
+    <div class="bar-wrap">
+      <h3>分类别召回率 —— 为什么重点看红色那一栏</h3>
+      <div class="bar"><div class="lab"><span>emergency_review 紧急</span><b>100%</b></div><div class="track"><div class="fill f-green" style="width:100%"></div></div></div>
+      <div class="bar"><div class="lab"><span>human_review 人工复核</span><b>52.6%</b></div><div class="track"><div class="fill f-amber" style="width:52.6%"></div></div></div>
+      <div class="bar"><div class="lab"><span>routine 常规</span><b>36.7%</b></div><div class="track"><div class="fill f-red" style="width:36.7%"></div></div></div>
+      <p style="font-size:13px;color:#64748b;margin-top:14px">漏判一个急症的代价，远高于误报几个常规咨询。所以宁可整体准确率低，也要保住高危类的召回。</p>
+    </div>
+  </div>
+  <div class="two-layer">
+    <div class="layer a"><h4>第一层 · 规则基线（脚本）</h4>
+      <p>不调 LLM，用患者自述的危险信号做机械判断。整体 65%，但紧急召回 100% —— 验证 fail-safe 的下界是安全的。65% 偏低是因为规则把所有"未知"都保守转人工了。</p></div>
+    <div class="layer b"><h4>第二层 · 端到端（加 LLM）</h4>
+      <p>加入 LLM 语义理解后，被基线一刀切转人工的常规咨询（如"术后复诊预约入口在哪"）能被正确分流回 routine —— 这个对比证明了 LLM 的增量价值。</p></div>
+  </div>
+  <p style="font-size:13px;color:#64748b;margin-top:16px"><strong>诚实前提：</strong>合成数据只证明规则和流程按设计工作，不证明临床效果。真实上线需临床专家签字、合规评估与前瞻性验证。</p>
+</div></section>
+
+<section id="debug"><div class="wrap">
+  <div class="eyebrow">05 · 排障记录</div>
+  <h2>三个真实问题，三个完整闭环</h2>
+  <p class="lead">每个都是"看到现象 → 查根因（翻源码/查数据库）→ 修 → 端到端验证"的完整闭环。面试讲排障能力时，任选一条都有真实细节。</p>
+  <div class="issues">
+    <div class="issue"><span class="no">问题 001</span><h3>年龄段下拉框无法选择</h3>
+      <div class="step"><b>现象</b> 点下拉框报"渲染此组件时发生意外错误"</div>
+      <div class="step"><b>根因</b> DSL 的 select options 写成对象数组，Dify 1.19 要求字符串数组</div>
+      <div class="step"><b>修复</b> 改成字符串数组且保留英文 value，避免兜底逻辑失效；删旧应用重导</div>
+      <div class="lesson"><b>面试点</b> 查源码字段定义定位，不猜；验证端到端逻辑不被破坏。</div>
+    </div>
+    <div class="issue"><span class="no">问题 002</span><h3>保存记录报 SSRF 拦截</h3>
+      <div class="step"><b>现象</b> HTTP 节点被 SSRF protection 阻断，LLM/代码节点正常</div>
+      <div class="step"><b>根因</b> Dify 的 ssrf_proxy 默认拒绝访问内网，host.docker.internal 是私有地址</div>
+      <div class="step"><b>修复</b> 按官方白名单机制精确到 /32 最小化放行，只重建代理容器</div>
+      <div class="lesson"><b>面试点</b> 安全策略与可用性冲突——最小化放行，不一刀切关防护。</div>
+    </div>
+    <div class="issue"><span class="no">问题 003</span><h3>常规咨询被误判"模型异常"</h3>
+      <div class="step"><b>现象</b> 所有节点成功，但输出 confidence=0、走错路由</div>
+      <div class="step"><b>根因</b> DeepSeek 推理模型输出带 think 块，解析代码只剥代码块没剥 think</div>
+      <div class="step"><b>修复</b> 剥 think + 找第一个 {/[ 截断；用数据库真实输出验证</div>
+      <div class="lesson"><b>面试点</b> 假设上游输出不干净；解析失败转人工是对的，本次修的是假阳性。</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="value" class="alt"><div class="wrap">
+  <div class="eyebrow">06 · 产品价值与边界</div>
+  <h2>它证明了什么，又不证明什么</h2>
+  <div class="boundary">
+    <h3>边界意识 —— 面试里主动说清楚的部分</h3>
+    <div class="grid">
+      <div><ul>
+        <li>这是原型，不是可上线的临床产品</li>
+        <li>合成数据不能证明临床效果</li>
+        <li>危险信号规则需临床专家签字确认</li>
+        <li>真实患者数据需隐私合规评估</li>
+        <li>紧急升级接口目前只是示范钩子，未接院内系统</li>
+      </ul></div>
+      <div><ul>
+        <li class="ok">三个工作流按时序分工，可独立迭代</li>
+        <li class="ok">不对称设计 + 规则兜底 + 全链路人工</li>
+        <li class="ok">急症零漏判，安全下界可靠</li>
+        <li class="ok">周报数字逐项核对，LLM 不篡改统计</li>
+        <li class="ok">三个排障闭环，均可复现可验证</li>
+      </ul></div>
+    </div>
+    <div class="talk"><div class="t">60 秒讲稿 · 核心段落</div>
+      <p>"医疗接诊场景里，患者描述口语化、信息不全，人工整理慢且容易漏急症。我用 Dify 搭了三个工作流做辅助系统：实时分诊路由、定时周报、人工审核回写，通过数据库串联。核心是一个不对称设计——模型可以帮忙触发升级，但不能排除危险，模型说'没事'不算数，规则兜底 + 人工复核才能放行。我用两层评测验证：规则基线紧急类召回 100%、一个急症没漏，端到端加 LLM 后能把被过度转人工的常规咨询正确分流。这是原型、合成数据，不能证明临床效果，上线需要临床签字和合规评估——这部分我明确标为边界。"</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <b>患者智能分诊与周报自动生成</b> · AI 产品经理作品集 · Dify / FastAPI / MySQL / Docker
+</div></footer>
+
+</body>
+</html>
